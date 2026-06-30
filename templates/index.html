@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Radar - Google Cloud Feed</title>
+    <meta name="description" content="Track and share the latest Google BigQuery features, changes, and deprecations in real time.">
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background Glows -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM9 17H7V10H9V17ZM13 17H11V7H13V17ZM17 17H15V13H17V17Z" fill="url(#logo-grad)"/>
+                            <defs>
+                                <linearGradient id="logo-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#4285F4"/>
+                                    <stop offset="0.5" stop-color="#34A853"/>
+                                    <stop offset="1" stop-color="#FBBC05"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1>BigQuery <span>Release Radar</span></h1>
+                        <p class="subtitle">Track, filter, and share the latest Google BigQuery updates</p>
+                    </div>
+                </div>
+                
+                <div class="action-area">
+                    <button id="btn-refresh" class="btn-primary" title="Refresh Release Notes">
+                        <svg class="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        </svg>
+                        <span>Refresh Feed</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters & Search Bar -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search updates (e.g., 'vector_search', 'billing')..." autocomplete="off">
+                    <button id="search-clear" class="btn-clear" style="display: none;">&times;</button>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">Filter by:</span>
+                    <div class="filter-pills" id="type-filters">
+                        <button class="filter-pill active" data-type="all">All</button>
+                        <button class="filter-pill" data-type="Feature">Features</button>
+                        <button class="filter-pill" data-type="Change">Changes</button>
+                        <button class="filter-pill" data-type="Deprecation">Deprecations</button>
+                        <button class="filter-pill" data-type="other">Other</button>
+                    </div>
+                </div>
+
+                <div class="sort-group">
+                    <label for="sort-select">Sort:</label>
+                    <select id="sort-select" class="sort-dropdown">
+                        <option value="newest" selected>Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Loading Skeleton Grid -->
+            <div id="loading-skeleton" class="notes-grid" style="display: none;">
+                <div class="skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-badge"></div>
+                        <div class="skeleton-date"></div>
+                    </div>
+                    <div class="skeleton-body">
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                    <div class="skeleton-footer"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-badge"></div>
+                        <div class="skeleton-date"></div>
+                    </div>
+                    <div class="skeleton-body">
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                    <div class="skeleton-footer"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-badge"></div>
+                        <div class="skeleton-date"></div>
+                    </div>
+                    <div class="skeleton-body">
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                    <div class="skeleton-footer"></div>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="error-container" style="display: none;">
+                <div class="error-icon">⚠️</div>
+                <h2>Failed to load feed</h2>
+                <p id="error-msg">Something went wrong while fetching the BigQuery release notes.</p>
+                <button id="btn-retry" class="btn-secondary">Try Again</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-container" style="display: none;">
+                <div class="empty-icon">🔍</div>
+                <h2>No updates found</h2>
+                <p>No release notes match your search or filter criteria. Try adjusting them!</p>
+                <button id="btn-reset-filters" class="btn-secondary">Reset Filters</button>
+            </div>
+
+            <!-- Notes Grid -->
+            <div id="notes-grid" class="notes-grid">
+                <!-- Dynamically populated -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-info">
+            <p>Data fetched from the official <a href="https://cloud.google.com/bigquery/docs/release-notes" target="_blank" rel="noopener">Google BigQuery Release Notes RSS Feed</a></p>
+        </footer>
+    </div>
+
+    <!-- Tweet Modal -->
+    <div id="tweet-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-badge" id="modal-note-type">Feature</span>
+                    <h3>Draft Tweet</h3>
+                </div>
+                <button id="modal-close" class="btn-close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Custom Tweet Box -->
+                <div class="tweet-box-container">
+                    <div class="tweet-box-header">
+                        <div class="user-avatar">BQ</div>
+                        <div class="user-info">
+                            <span class="user-name">BigQuery Radar</span>
+                            <span class="user-handle">@BigQueryRadar</span>
+                        </div>
+                    </div>
+                    <textarea id="tweet-textarea" placeholder="What's happening?" maxlength="280"></textarea>
+                    
+                    <div class="tweet-box-footer">
+                        <div class="char-counter-container">
+                            <svg class="char-progress" width="24" height="24" viewBox="0 0 24 24">
+                                <circle class="bg" cx="12" cy="12" r="10" stroke-width="2" fill="transparent"/>
+                                <circle class="progress" id="char-progress-bar" cx="12" cy="12" r="10" stroke-width="2" fill="transparent" stroke-dasharray="62.8" stroke-dashoffset="62.8"/>
+                            </svg>
+                            <span id="char-count">280</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Style Presets (AI-like Customizer) -->
+                <div class="ai-customizer">
+                    <span class="section-label">Select Tweet Style:</span>
+                    <div class="style-presets">
+                        <button class="style-btn active" data-style="classic">
+                            <span class="style-icon">🐦</span> Classic
+                        </button>
+                        <button class="style-btn" data-style="hype">
+                            <span class="style-icon">🔥</span> Hype
+                        </button>
+                        <button class="style-btn" data-style="professional">
+                            <span class="style-icon">💼</span> Professional
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="btn-copy-tweet" class="btn-secondary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; margin-right: 6px;">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Copy Text</span>
+                </button>
+                <button id="btn-post-tweet" class="btn-tweet-submit">
+                    <svg viewBox="0 0 24 24" fill="currentColor" style="width: 16px; height: 16px; margin-right: 6px;">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Post to X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast" style="display: none;">
+        <span id="toast-msg">Copied to clipboard!</span>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
